@@ -1,0 +1,20 @@
+{
+  "command": [
+    "pwsh",
+    "-NoProfile",
+    "-File",
+    "app.ps1"
+  ],
+  "expected": {
+    "expired": [
+      "A"
+    ],
+    "due_soon": [
+      "B"
+    ],
+    "later": [
+      "C"
+    ],
+    "attention_units": 5
+  }
+}
