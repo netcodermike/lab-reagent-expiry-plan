@@ -24,18 +24,21 @@ function Invoke-Analysis($data) {
         [pscustomobject]@{Id=$id; Date=(Read-Date $item['expires']); Units=$units}
     }
     $stock = @($stock | Where-Object { $null -ne $_ } | Sort-Object Date,Id)
+    $expiredUnits = 0L
+    foreach ($item in $stock) { if ($item.Date -lt $today) { $expiredUnits += $item.Units } }
     $attention = 0L
     foreach ($item in $stock) { if ($item.Date -le $limit) { $attention += $item.Units } }
     @{
         expired = @($stock | Where-Object { $_.Date -lt $today } | ForEach-Object Id)
         due_soon = @($stock | Where-Object { $_.Date -ge $today -and $_.Date -le $limit } | ForEach-Object Id)
         later = @($stock | Where-Object { $_.Date -gt $limit } | ForEach-Object Id)
+        expired_units = $expiredUnits
         attention_units = $attention
     }
 }
 
 try {
-    $payload = Get-Content -LiteralPath $InputPath -Raw | ConvertFrom-Json -AsHashtable
+    $payload = Get-Content -LiteralPath $InputPath -Raw | ConvertFrom-Json -AsHashtable -NoEnumerate
     if ($payload -isnot [System.Collections.IDictionary]) { throw 'Input must be a JSON object' }
     Invoke-Analysis $payload | ConvertTo-Json -Depth 30 -Compress
 } catch {
